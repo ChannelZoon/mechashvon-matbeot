@@ -184,9 +184,9 @@ async function drawChart(days){
   const end=new Date(),start=new Date(Date.now()-days*86400000);
   const iso=d=>d.toISOString().slice(0,10);
   try{
-    const res=await fetch("https://api.frankfurter.app/"+iso(start)+".."+iso(end)+"?from="+from+"&to="+to);
+    const res=await fetch("https://api.frankfurter.dev/v2/rates?base="+from+"&quotes="+to+"&from="+iso(start)+"&to="+iso(end));
     const data=await res.json();
-    const pts=Object.entries(data.rates||{}).map(([d,v])=>[d,v[to]]).filter(x=>x[1]);
+    const pts=(Array.isArray(data)?data:[]).map(x=>[x.date,x.rate]).filter(x=>x[1]);
     if(pts.length<2)throw new Error("few");
     const vals=pts.map(x=>x[1]),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*0.1||max*0.01;
     ctx.strokeStyle="#2563eb";ctx.lineWidth=3;ctx.beginPath();
@@ -202,7 +202,7 @@ async function drawChart(days){
     const change=((vals[vals.length-1]/vals[0]-1)*100).toFixed(2);
     note.textContent="1 "+from+" ב"+name(to)+": מ-"+fmt(vals[0])+" ל-"+fmt(vals[vals.length-1])+" ("+(change>0?"+":"")+change+"%)";
   }catch(e){
-    note.textContent="אין גרף למטבעות האלה — הגרף עובד למטבעות המרכזיים (דולר, אירו, שקל, לירה ועוד)";
+    note.textContent="אין נתוני גרף למטבעות האלה בטווח הזה";
   }
 }
 function renderGrid(amt,from){
