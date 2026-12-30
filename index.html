@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>מחשבון מטבעות 💵 המרת מטבעות בשער חי</title>
+<title>מחשבון מטבעות המרת מטבעות בשער חי</title>
 <meta name="description" content="מחשבון מטבעות בעברית: שמים סכום במטבע אחד ומקבלים מיד כמה זה במטבע אחר. כל המטבעות בעולם, שערים חיים.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -44,7 +44,7 @@ footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
 <body>
 <div class="wrap">
 <header>
-<div class="logo">💵</div>
+<div class="logo" style="width:64px;height:64px;margin:0 auto;background:linear-gradient(135deg,#2563eb,#1d4ed8);border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.5rem;box-shadow:0 10px 24px rgba(37,99,235,.35)">₪$</div>
 <h1>מחשבון מטבעות</h1>
 <p class="sub">שמים סכום — מקבלים מיד כמה זה במטבע אחר</p>
 </header>
@@ -57,7 +57,7 @@ footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
 <button class="swap" id="swap" title="החלפה">⇄</button>
 <div class="field"><label for="to">למטבע</label><select id="to"></select></div>
 </div>
-<input id="search" type="search" placeholder="🔍 חיפוש מטבע — למשל ין, דולר, JPY" style="width:100%;font-size:1rem;padding:12px;border:2px solid #d7e4f7;border-radius:14px;margin-top:14px">
+<input id="search" type="search" placeholder="חיפוש מטבע — למשל ין, דולר, JPY" style="width:100%;font-size:1rem;padding:12px;border:2px solid #d7e4f7;border-radius:14px;margin-top:14px">
 <div id="favs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
 <div class="quick">
 <button data-amt="1">1</button><button data-amt="10">10</button><button data-amt="100">100</button><button data-amt="1000">1,000</button>
@@ -71,9 +71,9 @@ footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
 <div class="rate" id="rate"></div>
 <div class="updated" id="updated"></div>
 <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">
-<button id="copyBtn" style="border:none;background:#fff;color:#2563eb;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">📋 העתקת תוצאה</button>
-<button id="shareBtn" style="border:none;background:#22c55e;color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">💬 שיתוף בוואטסאפ</button>
-<button id="favBtn" style="border:none;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">⭐ מועדף</button>
+<button id="copyBtn" style="border:none;background:#fff;color:#2563eb;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">העתקת תוצאה</button>
+<button id="shareBtn" style="border:none;background:#22c55e;color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">שיתוף בוואטסאפ</button>
+<button id="favBtn" style="border:none;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">הוספה למועדפים</button>
 </div>
 </div>
 
@@ -104,7 +104,7 @@ footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
 <p class="sub" id="gridsub" style="margin:-4px 4px 10px"></p>
 <div class="grid" id="grid"></div>
 
-<h2>שערים היום</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/dollar.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">🇺🇸 דולר לשקל</a><a href="/euro.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">🇪🇺 אירו לשקל</a><a href="/lira.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">🇬🇧 לירה לשקל</a></div><footer>השערים מתעדכנים פעם ביום ממקור חיצוני ומיועדים למידע בלבד</footer>
+<h2>שערים היום</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/dollar.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">דולר לשקל</a><a href="/euro.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">אירו לשקל</a><a href="/lira.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">לירה לשקל</a></div><footer>השערים מתעדכנים פעם ביום ממקור חיצוני ומיועדים למידע בלבד</footer>
 </div>
 
 <script>
@@ -113,12 +113,7 @@ const FLAGS={ILS:"🇮🇱",USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",JPY:"�
 let rates=null;
 const dn=new Intl.DisplayNames(["he"],{type:"currency"});
 function name(code){try{return dn.of(code)}catch(e){return code}}
-function flag(code){
-  if(FLAGS[code])return FLAGS[code];
-  if(code==="XAF"||code==="XOF"||code==="XPF"||code==="XCD"||code==="XDR")return "🌍";
-  const cc=code.slice(0,2);
-  return String.fromCodePoint(...[...cc].map(c=>0x1F1E6+c.charCodeAt(0)-65));
-}
+function flag(code){return ""}
 function fmt(n){
   if(!isFinite(n))return "—";
   const abs=Math.abs(n);
@@ -170,7 +165,7 @@ function renderFavs(){
   const box=document.getElementById("favs");box.innerHTML="";
   favs().forEach(c=>{
     const b=document.createElement("button");
-    b.textContent=flag(c)+" "+c+" ⭐";
+    b.textContent=flag(c)+" "+c+"";
     b.style.cssText="border:2px solid #fde68a;background:#fffbeb;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer";
     b.onclick=()=>{document.getElementById("to").value=c;convert();drawChart()};
     box.appendChild(b);
@@ -211,7 +206,7 @@ function renderGrid(amt,from){
   POPULAR.filter(c=>c!==from).forEach(c=>{
     const v=amt*rates[c]/rates[from];
     const d=document.createElement("div");d.className="tile";
-    d.innerHTML='<div class="code">'+flag(c)+" "+c+'</div><div class="name">'+name(c)+'</div><div class="val">'+fmt(v)+"</div>";
+    d.innerHTML='<div class="code">'+c+'</div><div class="name">'+name(c)+'</div><div class="val">'+fmt(v)+"</div>";
     d.onclick=()=>{document.getElementById("to").value=c;convert();window.scrollTo({top:0,behavior:"smooth"})};
     g.appendChild(d);
   });
@@ -232,7 +227,7 @@ async function load(){
       const sel=document.getElementById(id);
       codes.forEach(c=>{
         const o=document.createElement("option");o.value=c;
-        o.textContent=flag(c)+" "+name(c)+" ("+c+")";
+        o.textContent=name(c)+" ("+c+")";
         sel.appendChild(o);
       });
     }
@@ -253,11 +248,11 @@ document.getElementById("to").addEventListener("change",()=>drawChart());
 document.querySelectorAll(".rangeBtn").forEach(b=>b.onclick=()=>drawChart(+b.dataset.days));
 document.getElementById("copyBtn").onclick=async()=>{
   const t=document.getElementById("of").textContent;
-  try{await navigator.clipboard.writeText(t);document.getElementById("copyBtn").textContent="✅ הועתק!"}catch(e){}
-  setTimeout(()=>document.getElementById("copyBtn").textContent="📋 העתקת תוצאה",1500);
+  try{await navigator.clipboard.writeText(t);document.getElementById("copyBtn").textContent="הועתק"}catch(e){}
+  setTimeout(()=>document.getElementById("copyBtn").textContent="העתקת תוצאה",1500);
 };
 document.getElementById("shareBtn").onclick=()=>{
-  const t=document.getElementById("of").textContent+" — מחשבון מטבעות 💵";
+  const t=document.getElementById("of").textContent+" — מחשבון מטבעות";
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
 };
 document.getElementById("favBtn").onclick=()=>{
