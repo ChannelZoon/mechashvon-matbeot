@@ -83,7 +83,12 @@ const FLAGS={ILS:"🇮🇱",USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",JPY:"�
 let rates=null;
 const dn=new Intl.DisplayNames(["he"],{type:"currency"});
 function name(code){try{return dn.of(code)}catch(e){return code}}
-function flag(code){return FLAGS[code]||"💱"}
+function flag(code){
+  if(FLAGS[code])return FLAGS[code];
+  if(code==="XAF"||code==="XOF"||code==="XPF"||code==="XCD"||code==="XDR")return "🌍";
+  const cc=code.slice(0,2);
+  return String.fromCodePoint(...[...cc].map(c=>0x1F1E6+c.charCodeAt(0)-65));
+}
 function fmt(n){
   if(!isFinite(n))return "—";
   const abs=Math.abs(n);
