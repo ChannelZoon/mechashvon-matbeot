@@ -51,8 +51,8 @@ async function load(){
 }
 async function chart(days){
   const end=new Date(),start=new Date(Date.now()-days*86400000),iso=x=>x.toISOString().slice(0,10);
-  const d=await(await fetch("https://api.frankfurter.app/"+iso(start)+".."+iso(end)+"?from="+CODE+"&to=ILS")).json();
-  const pts=Object.values(d.rates).map(v=>v.ILS).filter(Boolean);
+  const d=await(await fetch("https://api.frankfurter.dev/v2/rates?base="+CODE+"&quotes=ILS&from="+iso(start)+"&to="+iso(end))).json();
+  const pts=d.map(x=>x.rate).filter(Boolean);
   const cv=document.getElementById("chart"),ctx=cv.getContext("2d");
   ctx.clearRect(0,0,cv.width,cv.height);
   const min=Math.min(...pts),max=Math.max(...pts),pad=(max-min)*0.1||0.01;
