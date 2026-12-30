@@ -57,6 +57,8 @@ footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
 <button class="swap" id="swap" title="החלפה">⇄</button>
 <div class="field"><label for="to">למטבע</label><select id="to"></select></div>
 </div>
+<input id="search" type="search" placeholder="🔍 חיפוש מטבע — למשל ין, דולר, JPY" style="width:100%;font-size:1rem;padding:12px;border:2px solid #d7e4f7;border-radius:14px;margin-top:14px">
+<div id="favs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
 <div class="quick">
 <button data-amt="1">1</button><button data-amt="10">10</button><button data-amt="100">100</button><button data-amt="1000">1,000</button>
 </div>
@@ -68,7 +70,35 @@ footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
 <div class="of" id="of"></div>
 <div class="rate" id="rate"></div>
 <div class="updated" id="updated"></div>
+<div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+<button id="copyBtn" style="border:none;background:#fff;color:#2563eb;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">📋 העתקת תוצאה</button>
+<button id="shareBtn" style="border:none;background:#22c55e;color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">💬 שיתוף בוואטסאפ</button>
+<button id="favBtn" style="border:none;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer">⭐ מועדף</button>
 </div>
+</div>
+
+<div class="card">
+<label for="fee">מחשבון עמלות — עמלה באחוזים (%)</label>
+<input class="amount" id="fee" type="number" inputmode="decimal" value="1" min="0" style="font-size:1.4rem">
+<div id="feeOut" style="text-align:center;font-weight:700;color:#35507a"></div>
+</div>
+
+<h2>טבלת המרות מהירה</h2>
+<div class="card" id="table" style="padding:8px 20px"></div>
+
+<h2>גרף שער</h2>
+<div class="card">
+<div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px">
+<button class="rangeBtn" data-days="7" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;color:#2563eb">שבוע</button>
+<button class="rangeBtn" data-days="30" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;color:#2563eb">חודש</button>
+<button class="rangeBtn" data-days="365" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;color:#2563eb">שנה</button>
+</div>
+<canvas id="chart" width="500" height="220" style="width:100%;height:auto"></canvas>
+<div id="chartNote" style="text-align:center;color:#5a6f8d;font-size:.85rem;margin-top:8px"></div>
+</div>
+
+<h2>המרות אחרונות</h2>
+<div class="card" id="history" style="padding:8px 20px"></div>
 
 <h2>מטבעות פופולריים</h2>
 <p class="sub" id="gridsub" style="margin:-4px 4px 10px"></p>
@@ -105,6 +135,75 @@ function convert(){
   document.getElementById("of").textContent=fmt(amt)+" "+name(from)+" = "+fmt(amt*r)+" "+name(to);
   document.getElementById("rate").textContent="1 "+from+" = "+fmt(r)+" "+to+"   •   1 "+to+" = "+fmt(1/r)+" "+from;
   renderGrid(amt,from);
+  renderTable(amt,from,to,r);
+  renderFee(amt,r,to);
+  scheduleHistory(amt,from,to,amt*r);
+}
+let histTimer=null;
+function scheduleHistory(amt,from,to,res){
+  clearTimeout(histTimer);
+  histTimer=setTimeout(()=>{
+    if(!amt)return;
+    let h=JSON.parse(localStorage.getItem("mc-history")||"[]");
+    const line=fmt(amt)+" "+from+" = "+fmt(res)+" "+to;
+    if(h[0]===line)return;
+    h.unshift(line);h=h.slice(0,8);
+    localStorage.setItem("mc-history",JSON.stringify(h));
+    renderHistory();
+  },1200);
+}
+function renderHistory(){
+  const h=JSON.parse(localStorage.getItem("mc-history")||"[]");
+  document.getElementById("history").innerHTML=h.length?h.map(x=>'<div style="padding:10px 0;border-bottom:1px solid #eef3fb;direction:ltr;text-align:right;font-weight:600">'+x+"</div>").join(""):'<div style="padding:14px 0;color:#5a6f8d">עדיין אין המרות</div>';
+}
+function renderTable(amt,from,to,r){
+  const rows=[1,5,10,50,100,500,1000].map(a=>'<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eef3fb;font-weight:600"><span style="direction:ltr">'+fmt(a)+" "+from+'</span><span style="direction:ltr;color:#2563eb;font-weight:800">'+fmt(a*r)+" "+to+"</span></div>").join("");
+  document.getElementById("table").innerHTML=rows;
+}
+function renderFee(amt,r,to){
+  const fee=parseFloat(document.getElementById("fee").value)||0;
+  const gross=amt*r,net=gross*(1-fee/100);
+  document.getElementById("feeOut").textContent="אחרי עמלה של "+fee+"% תקבלו "+fmt(net)+" "+name(to)+" (העמלה: "+fmt(gross-net)+" "+to+")";
+}
+function favs(){return JSON.parse(localStorage.getItem("mc-favs")||"[]")}
+function renderFavs(){
+  const box=document.getElementById("favs");box.innerHTML="";
+  favs().forEach(c=>{
+    const b=document.createElement("button");
+    b.textContent=flag(c)+" "+c+" ⭐";
+    b.style.cssText="border:2px solid #fde68a;background:#fffbeb;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer";
+    b.onclick=()=>{document.getElementById("to").value=c;convert();drawChart()};
+    box.appendChild(b);
+  });
+}
+async function drawChart(days){
+  days=days||window._chartDays||30;window._chartDays=days;
+  const from=document.getElementById("from").value,to=document.getElementById("to").value;
+  const note=document.getElementById("chartNote"),cv=document.getElementById("chart"),ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const end=new Date(),start=new Date(Date.now()-days*86400000);
+  const iso=d=>d.toISOString().slice(0,10);
+  try{
+    const res=await fetch("https://api.frankfurter.app/"+iso(start)+".."+iso(end)+"?from="+from+"&to="+to);
+    const data=await res.json();
+    const pts=Object.entries(data.rates||{}).map(([d,v])=>[d,v[to]]).filter(x=>x[1]);
+    if(pts.length<2)throw new Error("few");
+    const vals=pts.map(x=>x[1]),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*0.1||max*0.01;
+    ctx.strokeStyle="#2563eb";ctx.lineWidth=3;ctx.beginPath();
+    pts.forEach((x,i)=>{
+      const px=20+i*(cv.width-40)/(pts.length-1);
+      const py=cv.height-30-((x[1]-(min-pad))/((max+pad)-(min-pad)))*(cv.height-60);
+      i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+    });
+    ctx.stroke();
+    ctx.fillStyle="#35507a";ctx.font="bold 15px system-ui";
+    ctx.fillText(fmt(max),20,20);
+    ctx.fillText(fmt(min),20,cv.height-8);
+    const change=((vals[vals.length-1]/vals[0]-1)*100).toFixed(2);
+    note.textContent="1 "+from+" ב"+name(to)+": מ-"+fmt(vals[0])+" ל-"+fmt(vals[vals.length-1])+" ("+(change>0?"+":"")+change+"%)";
+  }catch(e){
+    note.textContent="אין גרף למטבעות האלה — הגרף עובד למטבעות המרכזיים (דולר, אירו, שקל, לירה ועוד)";
+  }
 }
 function renderGrid(amt,from){
   document.getElementById("gridsub").textContent="הכול יחסית ל-"+fmt(amt)+" "+name(from)+" ("+from+")";
@@ -141,13 +240,38 @@ async function load(){
     document.getElementById("to").value="USD";
     const d=new Date(data.time_last_update_unix*1000);
     document.getElementById("updated").textContent="השערים עודכנו: "+d.toLocaleDateString("he-IL");
-    convert();
+    convert();renderFavs();renderHistory();drawChart(30);
   }catch(e){
     document.getElementById("err").style.display="block";
     document.getElementById("big").textContent="—";
   }
 }
 document.getElementById("amount").addEventListener("input",convert);
+document.getElementById("fee").addEventListener("input",convert);
+document.getElementById("from").addEventListener("change",()=>drawChart());
+document.getElementById("to").addEventListener("change",()=>drawChart());
+document.querySelectorAll(".rangeBtn").forEach(b=>b.onclick=()=>drawChart(+b.dataset.days));
+document.getElementById("copyBtn").onclick=async()=>{
+  const t=document.getElementById("of").textContent;
+  try{await navigator.clipboard.writeText(t);document.getElementById("copyBtn").textContent="✅ הועתק!"}catch(e){}
+  setTimeout(()=>document.getElementById("copyBtn").textContent="📋 העתקת תוצאה",1500);
+};
+document.getElementById("shareBtn").onclick=()=>{
+  const t=document.getElementById("of").textContent+" — מחשבון מטבעות 💵";
+  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
+};
+document.getElementById("favBtn").onclick=()=>{
+  const c=document.getElementById("to").value;let f=favs();
+  f=f.includes(c)?f.filter(x=>x!==c):[...f,c];
+  localStorage.setItem("mc-favs",JSON.stringify(f));renderFavs();
+};
+document.getElementById("search").addEventListener("input",e=>{
+  const q=e.target.value.trim().toLowerCase();
+  for(const id of["from","to"]){
+    const sel=document.getElementById(id);
+    [...sel.options].forEach(o=>{o.hidden=q&&!o.textContent.toLowerCase().includes(q)&&!o.value.toLowerCase().includes(q)});
+  }
+});
 document.getElementById("from").addEventListener("change",convert);
 document.getElementById("to").addEventListener("change",convert);
 document.getElementById("swap").onclick=()=>{
