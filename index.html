@@ -88,10 +88,13 @@ footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
 
 <h2>גרף שער</h2>
 <div class="card">
-<div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px">
-<button class="rangeBtn" data-days="7" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;color:#2563eb">שבוע</button>
-<button class="rangeBtn" data-days="30" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;color:#2563eb">חודש</button>
-<button class="rangeBtn" data-days="365" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;color:#2563eb">שנה</button>
+<div style="display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap">
+<button class="rangeBtn" data-days="7" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">שבוע</button>
+<button class="rangeBtn" data-days="30" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">חודש</button>
+<button class="rangeBtn" data-days="90" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">3 חודשים</button>
+<button class="rangeBtn" data-days="180" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">חצי שנה</button>
+<button class="rangeBtn" data-days="365" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">שנה</button>
+<button class="rangeBtn" data-days="1825" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">5 שנים</button>
 </div>
 <canvas id="chart" width="500" height="220" style="width:100%;height:auto"></canvas>
 <div id="chartNote" style="text-align:center;color:#5a6f8d;font-size:.85rem;margin-top:8px"></div>
@@ -171,11 +174,58 @@ function renderFavs(){
     box.appendChild(b);
   });
 }
+function paintChart(pts,hoverIdx){
+  const cv=document.getElementById("chart"),ctx=cv.getContext("2d");
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const vals=pts.map(x=>x[1]),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*0.12||max*0.01;
+  const up=vals[vals.length-1]>=vals[0];
+  const col=up?"#16a34a":"#dc2626";
+  const X=i=>24+i*(cv.width-48)/(pts.length-1);
+  const Y=v=>cv.height-34-((v-(min-pad))/((max+pad)-(min-pad)))*(cv.height-64);
+  ctx.beginPath();
+  pts.forEach((x,i)=>i?ctx.lineTo(X(i),Y(x[1])):ctx.moveTo(X(i),Y(x[1])));
+  ctx.lineTo(X(pts.length-1),cv.height-30);ctx.lineTo(X(0),cv.height-30);ctx.closePath();
+  ctx.fillStyle=up?"rgba(22,163,74,.14)":"rgba(220,38,38,.12)";ctx.fill();
+  ctx.beginPath();
+  pts.forEach((x,i)=>i?ctx.lineTo(X(i),Y(x[1])):ctx.moveTo(X(i),Y(x[1])));
+  ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineJoin="round";ctx.stroke();
+  ctx.fillStyle="#5a6f8d";ctx.font="600 13px system-ui";
+  ctx.fillText(fmt(max),24,18);ctx.fillText(fmt(min),24,cv.height-10);
+  if(hoverIdx!=null&&pts[hoverIdx]){
+    const i=hoverIdx,x=X(i),y=Y(pts[i][1]);
+    ctx.strokeStyle="#94a3b8";ctx.lineWidth=1;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(x,10);ctx.lineTo(x,cv.height-30);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fillStyle=col;ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();
+    const d=new Date(pts[i][0]+"T00:00:00");
+    const label=d.toLocaleDateString("he-IL",{day:"numeric",month:"short",year:"numeric"})+"  •  "+fmt(pts[i][1]);
+    ctx.font="bold 15px system-ui";
+    const w=ctx.measureText(label).width+22;
+    const bx=Math.min(Math.max(x-w/2,4),cv.width-w-4),by=Math.max(y-46,4);
+    ctx.fillStyle="#10233f";ctx.beginPath();ctx.roundRect(bx,by,w,32,9);ctx.fill();
+    ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(label,bx+w/2,by+21);ctx.textAlign="left";
+  }
+  return up;
+}
+function bindHover(getPts,paint){
+  const cv=document.getElementById("chart");
+  const move=e=>{
+    const pts=getPts();if(!pts||pts.length<2)return;
+    const r=cv.getBoundingClientRect();
+    const cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    const ratio=(cx/r.width*cv.width-24)/(cv.width-48);
+    const i=Math.round(Math.min(Math.max(ratio,0),1)*(pts.length-1));
+    paint(pts,i);
+  };
+  cv.onmousemove=move;cv.ontouchmove=e=>{e.preventDefault();move(e)};
+  cv.onmouseleave=()=>{const p=getPts();if(p)paint(p,null)};
+  cv.ontouchend=()=>{const p=getPts();if(p)paint(p,null)};
+}
+let _pts=null;
 async function drawChart(days){
   days=days||window._chartDays||30;window._chartDays=days;
   const from=document.getElementById("from").value,to=document.getElementById("to").value;
-  const note=document.getElementById("chartNote"),cv=document.getElementById("chart"),ctx=cv.getContext("2d");
-  ctx.clearRect(0,0,cv.width,cv.height);
+  const note=document.getElementById("chartNote");
   const end=new Date(),start=new Date(Date.now()-days*86400000);
   const iso=d=>d.toISOString().slice(0,10);
   try{
@@ -183,19 +233,12 @@ async function drawChart(days){
     const data=await res.json();
     const pts=(Array.isArray(data)?data:[]).map(x=>[x.date,x.rate]).filter(x=>x[1]);
     if(pts.length<2)throw new Error("few");
-    const vals=pts.map(x=>x[1]),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*0.1||max*0.01;
-    ctx.strokeStyle="#2563eb";ctx.lineWidth=3;ctx.beginPath();
-    pts.forEach((x,i)=>{
-      const px=20+i*(cv.width-40)/(pts.length-1);
-      const py=cv.height-30-((x[1]-(min-pad))/((max+pad)-(min-pad)))*(cv.height-60);
-      i?ctx.lineTo(px,py):ctx.moveTo(px,py);
-    });
-    ctx.stroke();
-    ctx.fillStyle="#35507a";ctx.font="bold 15px system-ui";
-    ctx.fillText(fmt(max),20,20);
-    ctx.fillText(fmt(min),20,cv.height-8);
+    _pts=pts;
+    const up=paintChart(pts,null);
+    bindHover(()=>_pts,paintChart);
+    const vals=pts.map(x=>x[1]);
     const change=((vals[vals.length-1]/vals[0]-1)*100).toFixed(2);
-    note.textContent="1 "+from+" ב"+name(to)+": מ-"+fmt(vals[0])+" ל-"+fmt(vals[vals.length-1])+" ("+(change>0?"+":"")+change+"%)";
+    note.innerHTML="1 "+from+" ב"+name(to)+": מ-"+fmt(vals[0])+" ל-"+fmt(vals[vals.length-1])+' <b style="color:'+(up?"#16a34a":"#dc2626")+'">('+(change>0?"+":"")+change+"%)</b> — אפשר לזוז על הגרף";
   }catch(e){
     note.textContent="אין נתוני גרף למטבעות האלה בטווח הזה";
   }
