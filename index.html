@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון מטבעות 💵 המרת מטבעות בשער חי</title>
+<meta name="description" content="מחשבון מטבעות בעברית: שמים סכום במטבע אחד ומקבלים מיד כמה זה במטבע אחר. כל המטבעות בעולם, שערים חיים.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,#eaf2ff,#f7faff);color:#10233f;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;padding:18px 0 8px}
+.logo{font-size:2.6rem}
+h1{font-size:2rem;font-weight:800}
+.sub{color:#5a6f8d;margin-top:4px}
+.card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 30px rgba(20,60,140,.12);margin-top:18px}
+label{font-weight:700;font-size:.95rem;color:#35507a}
+.amount{width:100%;font-size:2.2rem;font-weight:800;text-align:center;border:2px solid #d7e4f7;border-radius:16px;padding:12px;margin:8px 0 16px;background:#f4f8ff;color:#10233f;direction:ltr}
+.amount:focus{outline:none;border-color:#2563eb}
+.row{display:flex;gap:10px;align-items:flex-end}
+.field{flex:1;min-width:0}
+select{width:100%;font-size:1rem;font-weight:600;padding:13px 10px;border:2px solid #d7e4f7;border-radius:14px;background:#fff;color:#10233f;margin-top:6px}
+select:focus{outline:none;border-color:#2563eb}
+.swap{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:none;background:#2563eb;color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.4)}
+.swap:active{transform:scale(.94)}
+.result{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-radius:22px;padding:24px 20px;text-align:center;margin-top:18px;box-shadow:0 14px 34px rgba(37,99,235,.35)}
+.result .big{font-size:2.6rem;font-weight:800;direction:ltr;word-break:break-all}
+.result .of{opacity:.85;margin-top:4px}
+.rate{margin-top:12px;font-size:.95rem;opacity:.92;direction:ltr}
+.updated{margin-top:6px;font-size:.8rem;opacity:.75}
+.quick{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.quick button{border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;color:#2563eb}
+h2{font-size:1.2rem;margin:26px 4px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border-radius:16px;padding:14px;box-shadow:0 6px 18px rgba(20,60,140,.08);cursor:pointer;border:2px solid transparent}
+.tile:active{border-color:#2563eb}
+.tile .code{font-weight:800;font-size:1.05rem}
+.tile .name{color:#5a6f8d;font-size:.85rem}
+.tile .val{font-weight:800;color:#2563eb;margin-top:6px;direction:ltr;text-align:right}
+footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
+.err{background:#fff1f2;color:#be123c;border-radius:14px;padding:12px;text-align:center;margin-top:14px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo">💵</div>
+<h1>מחשבון מטבעות</h1>
+<p class="sub">שמים סכום — מקבלים מיד כמה זה במטבע אחר</p>
+</header>
+
+<div class="card">
+<label for="amount">סכום להמרה</label>
+<input class="amount" id="amount" type="number" inputmode="decimal" value="100" min="0">
+<div class="row">
+<div class="field"><label for="from">ממטבע</label><select id="from"></select></div>
+<button class="swap" id="swap" title="החלפה">⇄</button>
+<div class="field"><label for="to">למטבע</label><select id="to"></select></div>
+</div>
+<div class="quick">
+<button data-amt="1">1</button><button data-amt="10">10</button><button data-amt="100">100</button><button data-amt="1000">1,000</button>
+</div>
+<div class="err" id="err">לא הצלחנו לטעון שערים. בדקו חיבור לאינטרנט ורעננו.</div>
+</div>
+
+<div class="result">
+<div class="big" id="big">…</div>
+<div class="of" id="of"></div>
+<div class="rate" id="rate"></div>
+<div class="updated" id="updated"></div>
+</div>
+
+<h2>מטבעות פופולריים</h2>
+<div class="grid" id="grid"></div>
+
+<footer>השערים מתעדכנים פעם ביום ממקור חיצוני ומיועדים למידע בלבד</footer>
+</div>
+
+<script>
+const POPULAR=["USD","EUR","GBP","JPY","CHF","CAD","AUD","AED","TRY","THB"];
+const FLAGS={ILS:"🇮🇱",USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",JPY:"🇯🇵",CHF:"🇨🇭",CAD:"🇨🇦",AUD:"🇦🇺",AED:"🇦🇪",TRY:"🇹🇷",THB:"🇹🇭",CNY:"🇨🇳",INR:"🇮🇳",RUB:"🇷🇺",KRW:"🇰🇷",BRL:"🇧🇷",MXN:"🇲🇽",ZAR:"🇿🇦",PLN:"🇵🇱",SEK:"🇸🇪",NOK:"🇳🇴",DKK:"🇩🇰",NZD:"🇳🇿",SGD:"🇸🇬",HKD:"🇭🇰",EGP:"🇪🇬",JOD:"🇯🇴",SAR:"🇸🇦",QAR:"🇶🇦",KWD:"🇰🇼",UAH:"🇺🇦",HUF:"🇭🇺",CZK:"🇨🇿",RON:"🇷🇴",BGN:"🇧🇬",HRK:"🇭🇷",ISK:"🇮🇸",PHP:"🇵🇭",IDR:"🇮🇩",MYR:"🇲🇾",VND:"🇻🇳",ARS:"🇦🇷",CLP:"🇨🇱",COP:"🇨🇴",PEN:"🇵🇪",NGN:"🇳🇬",KES:"🇰🇪",MAD:"🇲🇦",TND:"🇹🇳",PKR:"🇵🇰",BDT:"🇧🇩",LKR:"🇱🇰",NPR:"🇳🇵"};
+let rates=null;
+const dn=new Intl.DisplayNames(["he"],{type:"currency"});
+function name(code){try{return dn.of(code)}catch(e){return code}}
+function flag(code){return FLAGS[code]||"💱"}
+function fmt(n){
+  if(!isFinite(n))return "—";
+  const abs=Math.abs(n);
+  const d=abs>=1000?2:abs>=1?2:abs>=0.01?4:6;
+  return n.toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:d});
+}
+function convert(){
+  if(!rates)return;
+  const amt=parseFloat(document.getElementById("amount").value)||0;
+  const from=document.getElementById("from").value;
+  const to=document.getElementById("to").value;
+  const r=rates[to]/rates[from];
+  document.getElementById("big").textContent=fmt(amt*r)+" "+to;
+  document.getElementById("of").textContent=fmt(amt)+" "+name(from)+" = "+fmt(amt*r)+" "+name(to);
+  document.getElementById("rate").textContent="1 "+from+" = "+fmt(r)+" "+to+"   •   1 "+to+" = "+fmt(1/r)+" "+from;
+  renderGrid(amt,from);
+}
+function renderGrid(amt,from){
+  const g=document.getElementById("grid");g.innerHTML="";
+  POPULAR.filter(c=>c!==from).forEach(c=>{
+    const v=amt*rates[c]/rates[from];
+    const d=document.createElement("div");d.className="tile";
+    d.innerHTML='<div class="code">'+flag(c)+" "+c+'</div><div class="name">'+name(c)+'</div><div class="val">'+fmt(v)+"</div>";
+    d.onclick=()=>{document.getElementById("to").value=c;convert();window.scrollTo({top:0,behavior:"smooth"})};
+    g.appendChild(d);
+  });
+}
+async function load(){
+  try{
+    const res=await fetch("https://open.er-api.com/v6/latest/USD");
+    const data=await res.json();
+    if(data.result!=="success")throw new Error("bad");
+    rates=data.rates;
+    const codes=Object.keys(rates).sort((a,b)=>{
+      const order=["ILS","USD","EUR","GBP"];
+      const ia=order.indexOf(a),ib=order.indexOf(b);
+      if(ia>-1||ib>-1)return (ia===-1?99:ia)-(ib===-1?99:ib);
+      return name(a).localeCompare(name(b),"he");
+    });
+    for(const id of["from","to"]){
+      const sel=document.getElementById(id);
+      codes.forEach(c=>{
+        const o=document.createElement("option");o.value=c;
+        o.textContent=flag(c)+" "+name(c)+" ("+c+")";
+        sel.appendChild(o);
+      });
+    }
+    document.getElementById("from").value="ILS";
+    document.getElementById("to").value="USD";
+    const d=new Date(data.time_last_update_unix*1000);
+    document.getElementById("updated").textContent="השערים עודכנו: "+d.toLocaleDateString("he-IL");
+    convert();
+  }catch(e){
+    document.getElementById("err").style.display="block";
+    document.getElementById("big").textContent="—";
+  }
+}
+document.getElementById("amount").addEventListener("input",convert);
+document.getElementById("from").addEventListener("change",convert);
+document.getElementById("to").addEventListener("change",convert);
+document.getElementById("swap").onclick=()=>{
+  const f=document.getElementById("from"),t=document.getElementById("to");
+  [f.value,t.value]=[t.value,f.value];convert();
+};
+document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>{
+  document.getElementById("amount").value=b.dataset.amt;convert();
+});
+load();
+</script>
+</body>
+</html>
