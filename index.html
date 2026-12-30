@@ -43,19 +43,20 @@ footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
 </head>
 <body>
 <div class="wrap">
+<div style="text-align:left"><button id="langBtn" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;cursor:pointer;color:#2563eb">EN</button></div>
 <header>
 <div style="width:64px;height:64px;margin:0 auto;background:linear-gradient(135deg,#2563eb,#1e40af);border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(37,99,235,.35)"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13"/><path d="M13 3l4 4-4 4"/><path d="M20 17H7"/><path d="M11 13l-4 4 4 4"/></svg></div>
-<h1>מחשבון מטבעות</h1>
-<p class="sub">שמים סכום — מקבלים מיד כמה זה במטבע אחר</p>
+<h1 id="t-title">מחשבון מטבעות</h1>
+<p class="sub" id="t-sub">שמים סכום — מקבלים מיד כמה זה במטבע אחר</p>
 </header>
 
 <div class="card">
-<label for="amount">סכום להמרה</label>
+<label for="amount" id="t-amount">סכום להמרה</label>
 <input class="amount" id="amount" type="number" inputmode="decimal" value="100" min="0">
 <div class="row">
-<div class="field"><label for="from">ממטבע</label><select id="from"></select></div>
+<div class="field"><label for="from" id="t-from">ממטבע</label><select id="from"></select></div>
 <button class="swap" id="swap" title="החלפה">⇄</button>
-<div class="field"><label for="to">למטבע</label><select id="to"></select></div>
+<div class="field"><label for="to" id="t-to">למטבע</label><select id="to"></select></div>
 </div>
 <input id="search" type="search" placeholder="חיפוש מטבע — למשל ין, דולר, JPY" style="width:100%;font-size:1rem;padding:12px;border:2px solid #d7e4f7;border-radius:14px;margin-top:14px">
 <div id="favs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>
@@ -78,43 +79,76 @@ footer{text-align:center;color:#8aa0bd;font-size:.8rem;margin-top:30px}
 </div>
 
 <div class="card">
-<label for="fee">מחשבון עמלות — עמלה באחוזים (%)</label>
+<label for="fee" id="t-fee">מחשבון עמלות — עמלה באחוזים (%)</label>
 <input class="amount" id="fee" type="number" inputmode="decimal" value="1" min="0" style="font-size:1.4rem">
 <div id="feeOut" style="text-align:center;font-weight:700;color:#35507a"></div>
 </div>
 
-<h2>טבלת המרות מהירה</h2>
+<h2 id="t-table">טבלת המרות מהירה</h2>
 <div class="card" id="table" style="padding:8px 20px"></div>
 
-<h2>גרף שער</h2>
+<h2 id="t-chart">גרף שער</h2>
 <div class="card">
 <div style="display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap">
-<button class="rangeBtn" data-days="7" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">שבוע</button>
-<button class="rangeBtn" data-days="30" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">חודש</button>
-<button class="rangeBtn" data-days="90" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">3 חודשים</button>
-<button class="rangeBtn" data-days="180" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">חצי שנה</button>
-<button class="rangeBtn" data-days="365" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">שנה</button>
-<button class="rangeBtn" data-days="1825" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">5 שנים</button>
+<button class="rangeBtn" data-days="7" data-he="שבוע" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">שבוע</button>
+<button class="rangeBtn" data-days="30" data-he="חודש" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">חודש</button>
+<button class="rangeBtn" data-days="90" data-he="3 חודשים" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">3 חודשים</button>
+<button class="rangeBtn" data-days="180" data-he="חצי שנה" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">חצי שנה</button>
+<button class="rangeBtn" data-days="365" data-he="שנה" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">שנה</button>
+<button class="rangeBtn" data-days="1825" data-he="5 שנים" style="border:2px solid #d7e4f7;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;color:#2563eb">5 שנים</button>
 </div>
 <canvas id="chart" width="500" height="220" style="width:100%;height:auto"></canvas>
 <div id="chartNote" style="text-align:center;color:#5a6f8d;font-size:.85rem;margin-top:8px"></div>
 </div>
 
-<h2>המרות אחרונות</h2>
+<h2 id="t-history">המרות אחרונות</h2>
 <div class="card" id="history" style="padding:8px 20px"></div>
 
-<h2>מטבעות פופולריים</h2>
+<h2 id="t-popular">מטבעות פופולריים</h2>
 <p class="sub" id="gridsub" style="margin:-4px 4px 10px"></p>
 <div class="grid" id="grid"></div>
 
-<h2>שערים היום</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/dollar.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">דולר לשקל</a><a href="/euro.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">אירו לשקל</a><a href="/lira.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">לירה לשקל</a></div><footer>השערים מתעדכנים פעם ביום ממקור חיצוני ומיועדים למידע בלבד</footer>
+<h2 id="t-today">שערים היום</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/dollar.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">דולר לשקל</a><a href="/euro.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">אירו לשקל</a><a href="/lira.html" style="background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;color:#2563eb;text-decoration:none;box-shadow:0 6px 18px rgba(20,60,140,.08)">לירה לשקל</a></div><footer id="t-footer">השערים מתעדכנים פעם ביום ממקור חיצוני ומיועדים למידע בלבד</footer>
 </div>
 
 <script>
 const POPULAR=["USD","EUR","GBP","JPY","CHF","CAD","AUD","AED","TRY","THB"];
 const FLAGS={ILS:"🇮🇱",USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",JPY:"🇯🇵",CHF:"🇨🇭",CAD:"🇨🇦",AUD:"🇦🇺",AED:"🇦🇪",TRY:"🇹🇷",THB:"🇹🇭",CNY:"🇨🇳",INR:"🇮🇳",RUB:"🇷🇺",KRW:"🇰🇷",BRL:"🇧🇷",MXN:"🇲🇽",ZAR:"🇿🇦",PLN:"🇵🇱",SEK:"🇸🇪",NOK:"🇳🇴",DKK:"🇩🇰",NZD:"🇳🇿",SGD:"🇸🇬",HKD:"🇭🇰",EGP:"🇪🇬",JOD:"🇯🇴",SAR:"🇸🇦",QAR:"🇶🇦",KWD:"🇰🇼",UAH:"🇺🇦",HUF:"🇭🇺",CZK:"🇨🇿",RON:"🇷🇴",BGN:"🇧🇬",HRK:"🇭🇷",ISK:"🇮🇸",PHP:"🇵🇭",IDR:"🇮🇩",MYR:"🇲🇾",VND:"🇻🇳",ARS:"🇦🇷",CLP:"🇨🇱",COP:"🇨🇴",PEN:"🇵🇪",NGN:"🇳🇬",KES:"🇰🇪",MAD:"🇲🇦",TND:"🇹🇳",PKR:"🇵🇰",BDT:"🇧🇩",LKR:"🇱🇰",NPR:"🇳🇵"};
 let rates=null;
-const dn=new Intl.DisplayNames(["he"],{type:"currency"});
+let LANG=localStorage.getItem("mc-lang")||"he";
+let dn=new Intl.DisplayNames([LANG],{type:"currency"});
+const T={
+he:{title:"מחשבון מטבעות",sub:"שמים סכום — מקבלים מיד כמה זה במטבע אחר",amount:"סכום להמרה",from:"ממטבע",to:"למטבע",search:"חיפוש מטבע — למשל ין, דולר, JPY",copy:"העתקת תוצאה",copied:"הועתק",share:"שיתוף בוואטסאפ",fav:"הוספה למועדפים",fee:"מחשבון עמלות — עמלה באחוזים (%)",popular:"מטבעות פופולריים",table:"טבלת המרות מהירה",chart:"גרף שער",history:"המרות אחרונות",today:"שערים היום",footer:"השערים מתעדכנים פעם ביום ממקור חיצוני ומיועדים למידע בלבד",ranges:{"7":"שבוע","30":"חודש","90":"3 חודשים","180":"חצי שנה","365":"שנה","1825":"5 שנים"},rel:(a,n,c)=>"הכול יחסית ל-"+a+" "+n+" ("+c+")",updated:d=>"השערים עודכנו: "+d,feeOut:(f,net,n,feeAmt,c)=>"אחרי עמלה של "+f+"% תקבלו "+net+" "+n+" (העמלה: "+feeAmt+" "+c+")",noHist:"עדיין אין המרות",noChart:"אין נתוני גרף למטבעות האלה בטווח הזה",drag:"אפשר לזוז על הגרף",err:"לא הצלחנו לטעון שערים. בדקו חיבור לאינטרנט ורעננו.",dollar:"דולר לשקל",euro:"אירו לשקל",lira:"לירה לשקל"},
+en:{title:"Currency Converter",sub:"Enter an amount — instantly see it in another currency",amount:"Amount",from:"From",to:"To",search:"Search currency — e.g. yen, dollar, JPY",copy:"Copy result",copied:"Copied",share:"Share on WhatsApp",fav:"Add to favorites",fee:"Fee calculator — fee in percent (%)",popular:"Popular currencies",table:"Quick conversion table",chart:"Rate chart",history:"Recent conversions",today:"Today's rates",footer:"Rates update once a day from an external source, for information only",ranges:{"7":"Week","30":"Month","90":"3 months","180":"6 months","365":"Year","1825":"5 years"},rel:(a,n,c)=>"All relative to "+a+" "+n+" ("+c+")",updated:d=>"Rates updated: "+d,feeOut:(f,net,n,feeAmt,c)=>"After a "+f+"% fee you get "+net+" "+n+" (fee: "+feeAmt+" "+c+")",noHist:"No conversions yet",noChart:"No chart data for these currencies in this range",drag:"Drag on the chart",err:"Could not load rates. Check your connection and refresh.",dollar:"Dollar to Shekel",euro:"Euro to Shekel",lira:"Pound to Shekel"}
+};
+function applyLang(){
+  const t=T[LANG];
+  document.documentElement.lang=LANG;
+  document.documentElement.dir=LANG==="he"?"rtl":"ltr";
+  document.title=LANG==="he"?"מחשבון מטבעות המרת מטבעות בשער חי":"Currency Converter — Live Exchange Rates";
+  document.getElementById("langBtn").textContent=LANG==="he"?"EN":"עברית";
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set("t-title",t.title);set("t-sub",t.sub);set("t-amount",t.amount);set("t-from",t.from);set("t-to",t.to);
+  set("t-fee",t.fee);set("t-popular",t.popular);set("t-table",t.table);set("t-chart",t.chart);set("t-history",t.history);set("t-today",t.today);set("t-footer",t.footer);
+  document.getElementById("search").placeholder=t.search;
+  document.getElementById("copyBtn").textContent=t.copy;
+  document.getElementById("shareBtn").textContent=t.share;
+  document.getElementById("favBtn").textContent=t.fav;
+  document.getElementById("err").textContent=t.err;
+  document.querySelectorAll(".rangeBtn").forEach(b=>b.textContent=t.ranges[b.dataset.days]);
+  const links=document.querySelectorAll('a[href="/dollar.html"],a[href="/euro.html"],a[href="/lira.html"]');
+  if(links[0])links[0].textContent=t.dollar;if(links[1])links[1].textContent=t.euro;if(links[2])links[2].textContent=t.lira;
+  dn=new Intl.DisplayNames([LANG],{type:"currency"});
+  if(rates){rebuildOptions();convert();renderHistory();drawChart();}
+}
+function rebuildOptions(){
+  const f=document.getElementById("from").value,t2=document.getElementById("to").value;
+  for(const id of["from","to"]){
+    const sel=document.getElementById(id);
+    [...sel.options].forEach(o=>o.textContent=name(o.value)+" ("+o.value+")");
+  }
+  document.getElementById("from").value=f;document.getElementById("to").value=t2;
+}
 function name(code){try{return dn.of(code)}catch(e){return code}}
 function flag(code){return ""}
 function fmt(n){
@@ -152,7 +186,7 @@ function scheduleHistory(amt,from,to,res){
 }
 function renderHistory(){
   const h=JSON.parse(localStorage.getItem("mc-history")||"[]");
-  document.getElementById("history").innerHTML=h.length?h.map(x=>'<div style="padding:10px 0;border-bottom:1px solid #eef3fb;direction:ltr;text-align:right;font-weight:600">'+x+"</div>").join(""):'<div style="padding:14px 0;color:#5a6f8d">עדיין אין המרות</div>';
+  document.getElementById("history").innerHTML=h.length?h.map(x=>'<div style="padding:10px 0;border-bottom:1px solid #eef3fb;direction:ltr;text-align:right;font-weight:600">'+x+"</div>").join(""):'<div style="padding:14px 0;color:#5a6f8d">'+T[LANG].noHist+'</div>';
 }
 function renderTable(amt,from,to,r){
   const rows=[1,5,10,50,100,500,1000].map(a=>'<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eef3fb;font-weight:600"><span style="direction:ltr">'+fmt(a)+" "+from+'</span><span style="direction:ltr;color:#2563eb;font-weight:800">'+fmt(a*r)+" "+to+"</span></div>").join("");
@@ -161,7 +195,7 @@ function renderTable(amt,from,to,r){
 function renderFee(amt,r,to){
   const fee=parseFloat(document.getElementById("fee").value)||0;
   const gross=amt*r,net=gross*(1-fee/100);
-  document.getElementById("feeOut").textContent="אחרי עמלה של "+fee+"% תקבלו "+fmt(net)+" "+name(to)+" (העמלה: "+fmt(gross-net)+" "+to+")";
+  document.getElementById("feeOut").textContent=T[LANG].feeOut(fee,fmt(net),name(to),fmt(gross-net),to);
 }
 function favs(){return JSON.parse(localStorage.getItem("mc-favs")||"[]")}
 function renderFavs(){
@@ -198,7 +232,7 @@ function paintChart(pts,hoverIdx){
     ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fillStyle=col;ctx.fill();
     ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();
     const d=new Date(pts[i][0]+"T00:00:00");
-    const label=d.toLocaleDateString("he-IL",{day:"numeric",month:"short",year:"numeric"})+"  •  "+fmt(pts[i][1]);
+    const label=d.toLocaleDateString(LANG==="he"?"he-IL":"en-GB",{day:"numeric",month:"short",year:"numeric"})+"  •  "+fmt(pts[i][1]);
     ctx.font="bold 15px system-ui";
     const w=ctx.measureText(label).width+22;
     const bx=Math.min(Math.max(x-w/2,4),cv.width-w-4),by=Math.max(y-46,4);
@@ -238,13 +272,13 @@ async function drawChart(days){
     bindHover(()=>_pts,paintChart);
     const vals=pts.map(x=>x[1]);
     const change=((vals[vals.length-1]/vals[0]-1)*100).toFixed(2);
-    note.innerHTML="1 "+from+" ב"+name(to)+": מ-"+fmt(vals[0])+" ל-"+fmt(vals[vals.length-1])+' <b style="color:'+(up?"#16a34a":"#dc2626")+'">('+(change>0?"+":"")+change+"%)</b> — אפשר לזוז על הגרף";
+    note.innerHTML="1 "+from+" = "+fmt(vals[0])+" → "+fmt(vals[vals.length-1])+" "+to+' <b style="color:'+(up?"#16a34a":"#dc2626")+'">('+(change>0?"+":"")+change+"%)</b> — אפשר לזוז על הגרף";
   }catch(e){
-    note.textContent="אין נתוני גרף למטבעות האלה בטווח הזה";
+    note.textContent=T[LANG].noChart;
   }
 }
 function renderGrid(amt,from){
-  document.getElementById("gridsub").textContent="הכול יחסית ל-"+fmt(amt)+" "+name(from)+" ("+from+")";
+  document.getElementById("gridsub").textContent=T[LANG].rel(fmt(amt),name(from),from);
   const g=document.getElementById("grid");g.innerHTML="";
   POPULAR.filter(c=>c!==from).forEach(c=>{
     const v=amt*rates[c]/rates[from];
@@ -277,7 +311,7 @@ async function load(){
     document.getElementById("from").value="ILS";
     document.getElementById("to").value="USD";
     const d=new Date(data.time_last_update_unix*1000);
-    document.getElementById("updated").textContent="השערים עודכנו: "+d.toLocaleDateString("he-IL");
+    window._upd=d;document.getElementById("updated").textContent=T[LANG].updated(d.toLocaleDateString(LANG==="he"?"he-IL":"en-GB"));
     convert();renderFavs();renderHistory();drawChart(30);
   }catch(e){
     document.getElementById("err").style.display="block";
@@ -291,11 +325,11 @@ document.getElementById("to").addEventListener("change",()=>drawChart());
 document.querySelectorAll(".rangeBtn").forEach(b=>b.onclick=()=>drawChart(+b.dataset.days));
 document.getElementById("copyBtn").onclick=async()=>{
   const t=document.getElementById("of").textContent;
-  try{await navigator.clipboard.writeText(t);document.getElementById("copyBtn").textContent="הועתק"}catch(e){}
-  setTimeout(()=>document.getElementById("copyBtn").textContent="העתקת תוצאה",1500);
+  try{await navigator.clipboard.writeText(t);document.getElementById("copyBtn").textContent=T[LANG].copied}catch(e){}
+  setTimeout(()=>document.getElementById("copyBtn").textContent=T[LANG].copy,1500);
 };
 document.getElementById("shareBtn").onclick=()=>{
-  const t=document.getElementById("of").textContent+" — מחשבון מטבעות";
+  const t=document.getElementById("of").textContent+" — "+T[LANG].title;
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
 };
 document.getElementById("favBtn").onclick=()=>{
@@ -319,6 +353,8 @@ document.getElementById("swap").onclick=()=>{
 document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>{
   document.getElementById("amount").value=b.dataset.amt;convert();
 });
+document.getElementById("langBtn").onclick=()=>{LANG=LANG==="he"?"en":"he";localStorage.setItem("mc-lang",LANG);applyLang();if(window._upd)document.getElementById("updated").textContent=T[LANG].updated(window._upd.toLocaleDateString(LANG==="he"?"he-IL":"en-GB"))};
+applyLang();
 load();
 </script>
 </body>
